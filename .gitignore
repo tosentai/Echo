@@ -1,0 +1,14 @@
+.cache/
+node_modules/
+dist/
+release/
+src-tauri/target/
+src-tauri/gen/
+*.log
+qa-result.txt
+.env
+.env.*
+*.sqlite*
+*.echo
+*.pfx
+*.key

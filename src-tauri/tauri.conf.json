@@ -1,0 +1,107 @@
+{
+  "productName": "Echo",
+  "version": "1.0.0",
+  "identifier": "app.tosentai.echo",
+  "build": {
+    "frontendDist": "../dist",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "create": false,
+        "label": "main",
+        "title": "Echo",
+        "width": 1080,
+        "height": 696,
+        "minWidth": 760,
+        "minHeight": 510,
+        "center": true,
+        "visible": false,
+        "decorations": false,
+        "dragDropEnabled": false,
+        "transparent": true
+      },
+      {
+        "create": false,
+        "label": "quick",
+        "title": "Echo Quick Panel",
+        "width": 680,
+        "height": 480,
+        "visible": false,
+        "focus": false,
+        "skipTaskbar": true,
+        "alwaysOnTop": true,
+        "decorations": false,
+        "resizable": false,
+        "transparent": true,
+        "dragDropEnabled": false
+      },
+      {
+        "create": false,
+        "label": "hud",
+        "title": "Echo Queue",
+        "width": 264,
+        "height": 74,
+        "visible": false,
+        "focus": false,
+        "focusable": false,
+        "skipTaskbar": true,
+        "alwaysOnTop": true,
+        "decorations": false,
+        "resizable": false,
+        "transparent": true,
+        "shadow": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src ipc: http://ipc.localhost; object-src 'none'; frame-src 'none'; base-uri 'none'",
+      "capabilities": [
+        {
+          "identifier": "local",
+          "windows": [
+            "main",
+            "quick",
+            "hud"
+          ],
+          "permissions": [
+            "core:default",
+            "core:window:allow-start-dragging",
+            "core:window:allow-toggle-maximize",
+            "core:window:allow-close",
+            "core:window:allow-minimize",
+            "core:window:allow-hide"
+          ]
+        }
+      ]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "useLocalToolsDir": true,
+    "publisher": "tosentai",
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "skip"
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "Ukrainian",
+          "English"
+        ],
+        "displayLanguageSelector": true,
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "installerHooks": "options.nsh"
+      }
+    }
+  }
+}
