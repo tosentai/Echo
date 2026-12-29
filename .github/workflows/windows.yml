@@ -1,0 +1,67 @@
+name: Windows x64
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - '.github/workflows/windows.yml'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - run: cargo test --release --locked --manifest-path src-tauri/Cargo.toml
+      - run: cargo build --release --locked --manifest-path src-tauri/Cargo.toml
+      - name: Build installer and verify payload
+        run: ./scripts/package.ps1
+      - name: Create checksums
+        run: |
+          Get-ChildItem release/*.exe | Get-FileHash -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } |
+            Set-Content -Encoding ascii release/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Echo-Windows-x64
+          path: release/
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push' && github.repository == 'tosentai/Echo' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Echo v1.0.0'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: Echo-Windows-x64
+          path: release
+      - name: Publish Echo 1.0.0
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          gh release create v1.0.0 --target "$GITHUB_SHA" --title "Echo 1.0.0" \
+            --notes-file ../docs/release-1.0.0.md \
+            Echo-1.0.0-x64-Setup.exe Echo-1.0.0-x64.exe SHA256SUMS.txt
